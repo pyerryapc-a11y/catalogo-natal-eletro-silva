@@ -33,6 +33,17 @@ footer span{display:inline-block;background:#e63946;border-radius:9px;padding:9p
 .categorias button.ativo{background:#0b2a6b;color:#fff}
 .contagem{max-width:1000px;margin:auto;padding:0 14px 10px;font-weight:800;color:#444}
 .vazio{grid-column:1/-1;background:#fff;border-radius:12px;padding:28px;text-align:center;font-size:17px;font-weight:800;line-height:1.5}
+
+.ofertaTag{display:inline-block;background:#e63946;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:900;margin-top:6px}
+.de{color:#888;text-decoration:line-through;font-size:13px;font-weight:800}
+.slideBloco{grid-column:1/-1;background:#0b2a6b;border-radius:14px;padding:14px 10px 12px}
+.slideBloco h2{color:#ffd34d;font-size:19px;text-align:center;margin-bottom:10px}
+.slide{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.slideItem{flex:0 0 132px;scroll-snap-align:start;background:#fff;border-radius:11px;padding:10px;text-align:center;text-decoration:none;color:#14213d}
+.slideItem .foto{font-size:40px}
+.slideItem .nome{min-height:34px;font-size:13px}
+.slideItem .preco{font-size:19px}
+.slideDica{color:#fff;text-align:center;font-size:12px;font-weight:800;margin-top:4px}
 </style></head><body>
 <header><div class="loja">LOJA DE CONSTRUÇÃO</div><h1>FERRAMENTAS<br>EM OFERTA</h1><p>Preço bom de verdade, sem enrolação</p></header>
 <div class="aviso">👆 Toque num produto para pedir no WhatsApp</div>
@@ -46,18 +57,32 @@ footer span{display:inline-block;background:#e63946;border-radius:9px;padding:9p
 var itens=[
 ["🔩","Parafuso Sextavado","1/4 x 2 polegadas","0,89","unidade","Ferramentas"],
 ["🔧","Chave de Boca","10mm aço cromo","14,90","unidade","Ferramentas"],
-["🪛","Kit Chaves de Fenda","com 6 peças","39,90","kit","Ferramentas"],
+["🪛","Kit Chaves de Fenda","com 6 peças","39,90","kit","Ferramentas","49,90"],
 ["🔨","Martelo Unha","27mm cabo madeira","32,90","unidade","Ferramentas"],
 ["📏","Trena Métrica","5 metros","19,90","unidade","Ferramentas"],
-["🪚","Serrote Profissional","18 polegadas","54,90","unidade","Ferramentas"],
+["🪚","Serrote Profissional","18 polegadas","54,90","unidade","Ferramentas","69,90"],
 ["🧱","Cimento CP-II","saco 50kg","38,90","saco","Construção"],
-["🎨","Tinta Acrílica Branca","galão 3,6L","89,90","galão","Tintas"],
+["🎨","Tinta Acrílica Branca","galão 3,6L","89,90","galão","Tintas","109,90"],
 ["🚿","Registro de Pressão","1/2 polegada","24,90","unidade","Hidráulica"],
-["💡","Lâmpada LED","9W bivolt","8,90","unidade","Elétrica"],
+["💡","Lâmpada LED","9W bivolt","8,90","unidade","Elétrica","11,90"],
 ["🔌","Tomada Dupla","10A com placa","12,90","unidade","Elétrica"],
 ["🪣","Balde de Obra","12 litros reforçado","16,90","unidade","Construção"]];
 var categoriaAtual='Todos';
-function normalizar(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function normalizar(t){
+  // Tira acento e iguala letras que soam igual, para quem escreve pelo som:
+  // "xave" acha "chave", "preçao" acha "pressão", "parafuzo" acha "parafuso".
+  return (t||'').toLowerCase()
+    .replace(/ç/g,'s')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/ch/g,'x').replace(/lh/g,'li').replace(/nh/g,'ni')
+    .replace(/ss/g,'s').replace(/rr/g,'r')
+    .replace(/sc(?=[ei])/g,'s')
+    .replace(/g(?=[ei])/g,'j')
+    .replace(/qu/g,'k').replace(/c(?=[aou])/g,'k').replace(/c(?=[ei])/g,'s')
+    .replace(/z/g,'s').replace(/y/g,'i')
+    .replace(/h/g,'')
+    .replace(/ao\b/g,'am');
+}
 function distancia(a,b){
   var m=a.length,n=b.length,d=[],i,j;
   for(i=0;i<=m;i++){d[i]=[i];}
@@ -75,7 +100,8 @@ function parecido(t,w){
 function render(){
   var termos=normalizar(document.getElementById('busca').value).split(/\s+/).filter(Boolean);
   var lista=itens.map(function(i,n){return {i:i,cod:String(1001+n)};}).filter(function(x){
-    if(categoriaAtual!=='Todos' && x.i[5]!==categoriaAtual) return false;
+    if(categoriaAtual==='Ofertas' && !x.i[6]) return false;
+    if(categoriaAtual!=='Todos' && categoriaAtual!=='Ofertas' && x.i[5]!==categoriaAtual) return false;
     var texto=normalizar(x.i[1]+' '+x.i[2]+' '+x.i[5]+' '+x.cod);
     var palavras=texto.split(/\s+/);
     return termos.every(function(t){
@@ -85,12 +111,29 @@ function render(){
     });
   });
   document.getElementById('contagem').textContent=lista.length+(lista.length===1?' produto encontrado':' produtos encontrados');
-  document.getElementById('grade').innerHTML=lista.length?lista.map(function(x){
+  function card(x){
     var i=x.i;
-    return '<article class="item"><div class="foto">'+i[0]+'</div><div class="cod">CÓD. '+x.cod+' • '+i[5]+'</div><div class="nome">'+i[1]+'</div><div class="spec">'+i[2]+'</div><div class="preco"><small>R$</small> '+i[3]+'</div><div class="parc">à vista no Pix • '+i[4]+'</div><div class="botao">👆 Toque para pedir</div></article>';
-  }).join(''):'<div class="vazio">Nenhum produto encontrado.<br>Tente outra palavra ou o código do produto.</div>';
+    var oferta=i[6]?'<div class="ofertaTag">OFERTA</div><div class="de">De R$ '+i[6]+'</div>':'';
+    return '<article class="item"><div class="foto">'+i[0]+'</div>'+oferta+'<div class="cod">CÓD. '+x.cod+' • '+i[5]+'</div><div class="nome">'+i[1]+'</div><div class="spec">'+i[2]+'</div><div class="preco"><small>R$</small> '+i[3]+'</div><div class="parc">à vista no Pix • '+i[4]+'</div><div class="botao">👆 Toque para pedir</div></article>';
+  }
+  function slide(){
+    var destaque=itens.map(function(i,n){return {i:i,cod:String(1001+n)};}).filter(function(x){return x.i[6];});
+    return '<section class="slideBloco"><h2>⭐ OFERTAS PARA VOCÊ</h2><div class="slide">'+destaque.map(function(x){
+      return '<a class="slideItem" href="#" onclick="return false"><div class="foto">'+x.i[0]+'</div><div class="nome">'+x.i[1]+'</div><div class="de">De R$ '+x.i[6]+'</div><div class="preco">R$ '+x.i[3]+'</div><div class="botao">👆 Toque para pedir</div></a>';
+    }).join('')+'</div><p class="slideDica">Arraste para o lado para ver mais ofertas →</p></section>';
+  }
+  if(!lista.length){
+    document.getElementById('grade').innerHTML='<div class="vazio">Nenhum produto encontrado.<br>Tente outra palavra ou o código do produto.</div>';
+  } else {
+    var html='';
+    lista.forEach(function(x,n){
+      html+=card(x);
+      if(!termos.length && (n+1)%10===0 && n+1<lista.length) html+=slide();
+    });
+    document.getElementById('grade').innerHTML=html;
+  }
 }
-var cats=['Todos'].concat(itens.map(function(i){return i[5];}).filter(function(c,n,a){return a.indexOf(c)===n;}));
+var cats=['Todos'].concat(itens.map(function(i){return i[5];}).filter(function(c,n,a){return a.indexOf(c)===n;})).concat(['Ofertas']);
 document.getElementById('categorias').innerHTML=cats.map(function(c){
   return '<button type="button" data-cat="'+c+'" class="'+(c==='Todos'?'ativo':'')+'">'+c+'</button>';
 }).join('');
