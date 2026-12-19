@@ -58,12 +58,31 @@ var itens=[
 ["🪣","Balde de Obra","12 litros reforçado","16,90","unidade","Construção"]];
 var categoriaAtual='Todos';
 function normalizar(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function distancia(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i];}
+  for(j=0;j<=n;j++){d[0][j]=j;}
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  }
+  return d[m][n];
+}
+function parecido(t,w){
+  if(t.length<4) return false;
+  var limite=t.length>=7?2:1;
+  return Math.abs(t.length-w.length)<=limite && distancia(t,w)<=limite;
+}
 function render(){
   var termos=normalizar(document.getElementById('busca').value).split(/\s+/).filter(Boolean);
   var lista=itens.map(function(i,n){return {i:i,cod:String(1001+n)};}).filter(function(x){
     if(categoriaAtual!=='Todos' && x.i[5]!==categoriaAtual) return false;
     var texto=normalizar(x.i[1]+' '+x.i[2]+' '+x.i[5]+' '+x.cod);
-    return termos.every(function(t){return texto.indexOf(t)!==-1;});
+    var palavras=texto.split(/\s+/);
+    return termos.every(function(t){
+      if(texto.indexOf(t)!==-1) return true;
+      if(/^\d+$/.test(t)) return false;
+      return palavras.some(function(w){return parecido(t,w);});
+    });
   });
   document.getElementById('contagem').textContent=lista.length+(lista.length===1?' produto encontrado':' produtos encontrados');
   document.getElementById('grade').innerHTML=lista.length?lista.map(function(x){
