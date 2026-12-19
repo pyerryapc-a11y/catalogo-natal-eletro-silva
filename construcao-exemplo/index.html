@@ -44,6 +44,21 @@ footer span{display:inline-block;background:#e63946;border-radius:9px;padding:9p
 .slideItem .nome{min-height:34px;font-size:13px}
 .slideItem .preco{font-size:19px}
 .slideDica{color:#fff;text-align:center;font-size:12px;font-weight:800;margin-top:4px}
+
+.botao{cursor:pointer;border:0;width:100%}
+.carrinhoBtn{position:fixed;right:14px;bottom:16px;z-index:30;background:#0a9b3a;color:#fff;border:0;border-radius:999px;padding:15px 19px;font-size:16px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}
+.painel{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fff;border-radius:20px 20px 0 0;padding:18px;max-height:86vh;overflow:auto;display:none;max-width:680px;margin:auto}
+.painel h2{font-size:23px;margin-bottom:6px}
+.painel .dica{font-weight:700;color:#555;margin-bottom:14px}
+.linha{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e5e5;padding:11px 0}
+.linha .info{flex:1}.linha .nome{min-height:0}.linha .valor{font-weight:900;color:#0b2a6b}
+.qtd{display:flex;align-items:center;gap:7px}.qtd button{width:36px;height:36px;border-radius:50%;border:2px solid #0b2a6b;background:#fff;color:#0b2a6b;font-size:20px;font-weight:900}
+.remover{border:0;background:none;color:#b3001b;font-weight:900}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:900;padding:16px 0}
+.finalizar{width:100%;background:#0a9b3a;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:900;cursor:pointer}
+.fechar{width:100%;background:#eef3ff;color:#0b2a6b;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:900;margin-top:9px;cursor:pointer}
+.vazioCarrinho{text-align:center;font-weight:800;padding:24px 8px;line-height:1.5}
 </style></head><body>
 <header><div class="loja">LOJA DE CONSTRUÇÃO</div><h1>FERRAMENTAS<br>EM OFERTA</h1><p>Preço bom de verdade, sem enrolação</p></header>
 <div class="aviso">👆 Toque num produto para pedir no WhatsApp</div>
@@ -114,12 +129,12 @@ function render(){
   function card(x){
     var i=x.i;
     var oferta=i[6]?'<div class="ofertaTag">OFERTA</div><div class="de">De R$ '+i[6]+'</div>':'';
-    return '<article class="item"><div class="foto">'+i[0]+'</div>'+oferta+'<div class="cod">CÓD. '+x.cod+' • '+i[5]+'</div><div class="nome">'+i[1]+'</div><div class="spec">'+i[2]+'</div><div class="preco"><small>R$</small> '+i[3]+'</div><div class="parc">à vista no Pix • '+i[4]+'</div><div class="botao">👆 Toque para pedir</div></article>';
+    return '<article class="item"><div class="foto">'+i[0]+'</div>'+oferta+'<div class="cod">CÓD. '+x.cod+' • '+i[5]+'</div><div class="nome">'+i[1]+'</div><div class="spec">'+i[2]+'</div><div class="preco"><small>R$</small> '+i[3]+'</div><div class="parc">à vista no Pix • '+i[4]+'</div><button class="botao" type="button" onclick="adicionar(\''+x.cod+'\')">🛒 Adicionar ao pedido</button></article>';
   }
   function slide(){
     var destaque=itens.map(function(i,n){return {i:i,cod:String(1001+n)};}).filter(function(x){return x.i[6];});
     return '<section class="slideBloco"><h2>⭐ OFERTAS PARA VOCÊ</h2><div class="slide">'+destaque.map(function(x){
-      return '<a class="slideItem" href="#" onclick="return false"><div class="foto">'+x.i[0]+'</div><div class="nome">'+x.i[1]+'</div><div class="de">De R$ '+x.i[6]+'</div><div class="preco">R$ '+x.i[3]+'</div><div class="botao">👆 Toque para pedir</div></a>';
+      return '<a class="slideItem" href="#" onclick="adicionar(\''+x.cod+'\');return false"><div class="foto">'+x.i[0]+'</div><div class="nome">'+x.i[1]+'</div><div class="de">De R$ '+x.i[6]+'</div><div class="preco">R$ '+x.i[3]+'</div><div class="botao">🛒 Adicionar</div></a>';
     }).join('')+'</div><p class="slideDica">Arraste para o lado para ver mais ofertas →</p></section>';
   }
   if(!lista.length){
@@ -145,4 +160,54 @@ document.getElementById('categorias').addEventListener('click',function(e){
 });
 document.getElementById('busca').addEventListener('input',render);
 render();
-</script></body></html>
+
+var WHATSAPP_LOJA='5500000000000'; // trocar pelo numero real da loja
+var carrinho={};
+function precoNumero(v){return parseFloat(String(v).replace('.','').replace(',','.'))||0;}
+function dinheiro(v){return 'R$ '+v.toFixed(2).replace('.',',');}
+function itemPorCodigo(cod){var n=parseInt(cod,10)-1001;return itens[n];}
+function adicionar(cod){carrinho[cod]=(carrinho[cod]||0)+1;atualizarCarrinho();}
+function mudarQtd(cod,delta){carrinho[cod]=(carrinho[cod]||0)+delta;if(carrinho[cod]<=0)delete carrinho[cod];atualizarCarrinho();}
+function removerItem(cod){delete carrinho[cod];atualizarCarrinho();}
+function atualizarCarrinho(){
+  var cods=Object.keys(carrinho);
+  var qtd=cods.reduce(function(t,c){return t+carrinho[c];},0);
+  var total=cods.reduce(function(t,c){return t+precoNumero(itemPorCodigo(c)[3])*carrinho[c];},0);
+  document.getElementById('abrirCarrinho').textContent='🛒 Meu pedido ('+qtd+')';
+  document.getElementById('totalCarrinho').textContent=dinheiro(total);
+  document.getElementById('listaCarrinho').innerHTML=cods.length?cods.map(function(c){
+    var i=itemPorCodigo(c);
+    return '<div class="linha"><div class="info"><div class="nome">'+i[1]+'</div><div>Cód. '+c+' • '+dinheiro(precoNumero(i[3]))+'</div><button class="remover" type="button" onclick="removerItem(\''+c+'\')">Remover</button></div><div class="qtd"><button type="button" onclick="mudarQtd(\''+c+'\',-1)">−</button><strong>'+carrinho[c]+'</strong><button type="button" onclick="mudarQtd(\''+c+'\',1)">+</button></div><div class="valor">'+dinheiro(precoNumero(i[3])*carrinho[c])+'</div></div>';
+  }).join(''):'<div class="vazioCarrinho">Seu pedido está vazio.<br>Toque em “Adicionar ao pedido” num produto.</div>';
+}
+function abrirFechar(abrir){
+  document.getElementById('fundo').style.display=abrir?'block':'none';
+  document.getElementById('painel').style.display=abrir?'block':'none';
+}
+document.getElementById('abrirCarrinho').addEventListener('click',function(){abrirFechar(true);});
+document.getElementById('fecharCarrinho').addEventListener('click',function(){abrirFechar(false);});
+document.getElementById('fundo').addEventListener('click',function(){abrirFechar(false);});
+document.getElementById('finalizar').addEventListener('click',function(){
+  var cods=Object.keys(carrinho);
+  if(!cods.length){alert('Seu pedido está vazio. Adicione um produto primeiro.');return;}
+  var total=0;
+  var linhas=cods.map(function(c){
+    var i=itemPorCodigo(c);var sub=precoNumero(i[3])*carrinho[c];total+=sub;
+    return '• '+carrinho[c]+'x '+i[1]+' (cód. '+c+') — '+dinheiro(sub);
+  });
+  var texto='Olá! Quero fazer este pedido pelo catálogo:\n\n'+linhas.join('\n')+'\n\nTotal: '+dinheiro(total);
+  window.open('https://wa.me/'+WHATSAPP_LOJA+'?text='+encodeURIComponent(texto),'_blank');
+});
+atualizarCarrinho();
+</script>
+<button class="carrinhoBtn" id="abrirCarrinho" type="button">🛒 Meu pedido (0)</button>
+<div class="fundo" id="fundo"></div>
+<section class="painel" id="painel" aria-label="Meu pedido">
+<h2>🛒 Meu pedido</h2>
+<p class="dica">Confira os itens. Ao finalizar, a lista vai para o WhatsApp da loja.</p>
+<div id="listaCarrinho"></div>
+<div class="total"><span>Total</span><span id="totalCarrinho">R$ 0,00</span></div>
+<button class="finalizar" id="finalizar" type="button">Finalizar no WhatsApp</button>
+<button class="fechar" id="fecharCarrinho" type="button">Continuar escolhendo</button>
+</section>
+</body></html>
