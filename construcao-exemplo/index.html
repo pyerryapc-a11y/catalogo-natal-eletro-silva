@@ -25,27 +25,62 @@ header p{font-size:16px;font-weight:700}
 footer{background:#0b2a6b;color:#fff;text-align:center;padding:20px 14px;font-size:19px;font-weight:900;line-height:1.4}
 footer span{display:inline-block;background:#e63946;border-radius:9px;padding:9px 18px;margin-top:10px;font-size:16px}
 .exemplo{text-align:center;color:#666;font-size:12px;font-weight:700;padding:0 12px 14px}
+
+.busca{max-width:1000px;margin:0 auto;padding:0 12px}
+.busca input{width:100%;height:54px;border:3px solid #0b2a6b;border-radius:12px;padding:0 16px;font-size:18px;font-weight:700}
+.categorias{display:flex;gap:8px;overflow-x:auto;padding:12px;max-width:1000px;margin:auto}
+.categorias button{flex:0 0 auto;border:2px solid #0b2a6b;background:#fff;color:#0b2a6b;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:900}
+.categorias button.ativo{background:#0b2a6b;color:#fff}
+.contagem{max-width:1000px;margin:auto;padding:0 14px 10px;font-weight:800;color:#444}
+.vazio{grid-column:1/-1;background:#fff;border-radius:12px;padding:28px;text-align:center;font-size:17px;font-weight:800;line-height:1.5}
 </style></head><body>
 <header><div class="loja">LOJA DE CONSTRUÇÃO</div><h1>FERRAMENTAS<br>EM OFERTA</h1><p>Preço bom de verdade, sem enrolação</p></header>
 <div class="aviso">👆 Toque num produto para pedir no WhatsApp</div>
+<div class="busca"><input id="busca" type="search" placeholder="🔎 Pesquisar produto ou código" aria-label="Pesquisar produto ou código"></div>
+<nav class="categorias" id="categorias" aria-label="Categorias"></nav>
+<p class="contagem" id="contagem"></p>
 <main class="grade" id="grade"></main>
 <p class="exemplo">Exemplo de layout — produtos e preços ilustrativos</p>
 <footer>CHAME UM VENDEDOR NO ZAP<br>E VEJA TODAS AS OFERTAS<br><span>CLIQUE AQUI!</span></footer>
 <script>
 var itens=[
-["🔩","Parafuso Sextavado","1/4 x 2 polegadas","0,89","unidade"],
-["🔧","Chave de Boca","10mm aço cromo","14,90","unidade"],
-["🪛","Kit Chaves de Fenda","com 6 peças","39,90","kit"],
-["🔨","Martelo Unha","27mm cabo madeira","32,90","unidade"],
-["📏","Trena Métrica","5 metros","19,90","unidade"],
-["🪚","Serrote Profissional","18 polegadas","54,90","unidade"],
-["🧱","Cimento CP-II","saco 50kg","38,90","saco"],
-["🎨","Tinta Acrílica Branca","galão 3,6L","89,90","galão"],
-["🚿","Registro de Pressão","1/2 polegada","24,90","unidade"],
-["💡","Lâmpada LED","9W bivolt","8,90","unidade"],
-["🔌","Tomada Dupla","10A com placa","12,90","unidade"],
-["🪣","Balde de Obra","12 litros reforçado","16,90","unidade"]];
-document.getElementById('grade').innerHTML=itens.map(function(i,n){
-return '<article class="item"><div class="foto">'+i[0]+'</div><div class="cod">CÓD. '+(1001+n)+'</div><div class="nome">'+i[1]+'</div><div class="spec">'+i[2]+'</div><div class="preco"><small>R$</small> '+i[3]+'</div><div class="parc">à vista no Pix • '+i[4]+'</div><div class="botao">👆 Toque para pedir</div></article>';
+["🔩","Parafuso Sextavado","1/4 x 2 polegadas","0,89","unidade","Ferramentas"],
+["🔧","Chave de Boca","10mm aço cromo","14,90","unidade","Ferramentas"],
+["🪛","Kit Chaves de Fenda","com 6 peças","39,90","kit","Ferramentas"],
+["🔨","Martelo Unha","27mm cabo madeira","32,90","unidade","Ferramentas"],
+["📏","Trena Métrica","5 metros","19,90","unidade","Ferramentas"],
+["🪚","Serrote Profissional","18 polegadas","54,90","unidade","Ferramentas"],
+["🧱","Cimento CP-II","saco 50kg","38,90","saco","Construção"],
+["🎨","Tinta Acrílica Branca","galão 3,6L","89,90","galão","Tintas"],
+["🚿","Registro de Pressão","1/2 polegada","24,90","unidade","Hidráulica"],
+["💡","Lâmpada LED","9W bivolt","8,90","unidade","Elétrica"],
+["🔌","Tomada Dupla","10A com placa","12,90","unidade","Elétrica"],
+["🪣","Balde de Obra","12 litros reforçado","16,90","unidade","Construção"]];
+var categoriaAtual='Todos';
+function normalizar(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function render(){
+  var termos=normalizar(document.getElementById('busca').value).split(/\s+/).filter(Boolean);
+  var lista=itens.map(function(i,n){return {i:i,cod:String(1001+n)};}).filter(function(x){
+    if(categoriaAtual!=='Todos' && x.i[5]!==categoriaAtual) return false;
+    var texto=normalizar(x.i[1]+' '+x.i[2]+' '+x.i[5]+' '+x.cod);
+    return termos.every(function(t){return texto.indexOf(t)!==-1;});
+  });
+  document.getElementById('contagem').textContent=lista.length+(lista.length===1?' produto encontrado':' produtos encontrados');
+  document.getElementById('grade').innerHTML=lista.length?lista.map(function(x){
+    var i=x.i;
+    return '<article class="item"><div class="foto">'+i[0]+'</div><div class="cod">CÓD. '+x.cod+' • '+i[5]+'</div><div class="nome">'+i[1]+'</div><div class="spec">'+i[2]+'</div><div class="preco"><small>R$</small> '+i[3]+'</div><div class="parc">à vista no Pix • '+i[4]+'</div><div class="botao">👆 Toque para pedir</div></article>';
+  }).join(''):'<div class="vazio">Nenhum produto encontrado.<br>Tente outra palavra ou o código do produto.</div>';
+}
+var cats=['Todos'].concat(itens.map(function(i){return i[5];}).filter(function(c,n,a){return a.indexOf(c)===n;}));
+document.getElementById('categorias').innerHTML=cats.map(function(c){
+  return '<button type="button" data-cat="'+c+'" class="'+(c==='Todos'?'ativo':'')+'">'+c+'</button>';
 }).join('');
+document.getElementById('categorias').addEventListener('click',function(e){
+  var b=e.target.closest('[data-cat]'); if(!b) return;
+  categoriaAtual=b.dataset.cat;
+  document.querySelectorAll('#categorias button').forEach(function(x){x.classList.toggle('ativo',x===b);});
+  render();
+});
+document.getElementById('busca').addEventListener('input',render);
+render();
 </script></body></html>
