@@ -123,20 +123,19 @@
   .parcela b{ color:var(--blue-dark); }
 
   .aviso-toque{
-    background:#fff; color:var(--red-dark); font-weight:900; font-size:16px;
-    text-align:center; border-radius:12px; padding:12px 10px; margin:0 0 12px;
+    background:#fff; color:var(--red-dark); font-weight:800; font-size:14px;
+    text-align:center; border-radius:10px; padding:9px 10px; margin:0 0 12px;
     box-shadow:0 6px 16px rgba(0,0,0,.22); line-height:1.35;
   }
   .toque{
     display:flex; align-items:center; justify-content:center; gap:7px;
-    margin:10px 11px 12px; min-height:48px; padding:8px 6px;
+    margin:8px 11px 11px; min-height:36px; padding:6px 6px;
     background:var(--green); color:#fff; border-radius:10px;
-    font-weight:900; font-size:15px; line-height:1.2; text-align:center;
+    font-weight:800; font-size:13px; line-height:1.2; text-align:center;
     text-transform:uppercase; letter-spacing:.02em;
-    box-shadow:0 5px 12px rgba(10,155,58,.35);
-    animation:toque-pulso 1.6s ease-in-out infinite;
+    box-shadow:0 3px 8px rgba(10,155,58,.25);
   }
-  .toque .dedo{ font-size:22px; line-height:1; }
+  .toque .dedo{ font-size:16px; line-height:1; }
   @keyframes toque-pulso{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.035);} }
   @media (prefers-reduced-motion: reduce){ .toque{ animation:none; } }
   .vazio{
@@ -334,7 +333,7 @@ function render(){
       '<span class="foto"><img src="' + esc(p.img) + '" alt="Flyer: ' + esc(p.nome) + '" loading="lazy" decoding="async">' +
       (p.selo ? '<span class="selo">' + p.selo + '% OFF</span>' : '') + '</span>' +
       '<span class="info">' + infoHTML(p) + '</span>' +
-      '<span class="toque"><span class="dedo" aria-hidden="true">👆</span> Toque aqui<br>para comprar</span></button>';
+      '<span class="toque"><span class="dedo" aria-hidden="true">👆</span> Toque para comprar</span></button>';
   }).join('');
 }
 
