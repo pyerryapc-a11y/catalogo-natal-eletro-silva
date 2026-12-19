@@ -129,13 +129,14 @@
   }
   .toque{
     display:flex; align-items:center; justify-content:center; gap:7px;
-    margin:8px 11px 11px; min-height:36px; padding:6px 6px;
+    margin:7px 11px 10px; min-height:30px; padding:4px 6px;
     background:var(--green); color:#fff; border-radius:10px;
-    font-weight:800; font-size:13px; line-height:1.2; text-align:center;
+    font-weight:800; font-size:12px; line-height:1.2; text-align:center;
     text-transform:uppercase; letter-spacing:.02em;
     box-shadow:0 3px 8px rgba(10,155,58,.25);
+    animation:toque-pulso 1.6s ease-in-out infinite;
   }
-  .toque .dedo{ font-size:16px; line-height:1; }
+  .toque .dedo{ font-size:14px; line-height:1; }
   @keyframes toque-pulso{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.035);} }
   @media (prefers-reduced-motion: reduce){ .toque{ animation:none; } }
   .vazio{
